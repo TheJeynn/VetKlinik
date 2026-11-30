@@ -1,51 +1,81 @@
 @model VetKlinik.Models.Appointment
-
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Yeni Randevu";
+    var noPet = !((IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.PetId).Any();
 }
+<h2 class="page-title mb-3"><i class="bi bi-calendar-plus"></i> Yeni Randevu</h2>
+<div class="row"><div class="col-lg-7">
+<form asp-action="Create" method="post" class="card shadow-sm p-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    @if (noPet) { <div class="alert alert-warning">Randevu için önce <a asp-controller="Pets" asp-action="Create">hayvanınızı ekleyin</a>.</div> }
 
-<h2 class="page-title">Yeni Kayıt</h2>
-
-<h4>Randevu</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-@if (!((IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.PetId).Any()) { <div class="alert alert-warning">Randevu için önce <a asp-controller="Pets" asp-action="Create">hayvanınızı ekleyin</a>.</div> }
-            <div class="form-group">
-                <label asp-for="PetId" class="control-label"></label>
-                <select asp-for="PetId" class="form-select" asp-items="ViewBag.PetId"><option value="">-- Seçiniz --</option></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="ClinicServiceId" class="control-label"></label>
-                <select asp-for="ClinicServiceId" class="form-select" asp-items="ViewBag.ClinicServiceId"><option value="">-- Seçiniz --</option></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="VetId" class="control-label"></label>
-                <select asp-for="VetId" class="form-select" asp-items="ViewBag.VetId"><option value="">-- Seçiniz --</option></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="Start" class="control-label"></label>
-                <input asp-for="Start" class="form-control" />
-                <span asp-validation-for="Start" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ExamNote" class="control-label"></label>
-                <input asp-for="ExamNote" class="form-control" />
-                <span asp-validation-for="ExamNote" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Kaydet" class="btn btn-primary" />
-            </div>
-        </form>
+    <div class="mb-3">
+        <label asp-for="PetId" class="form-label"></label>
+        <select asp-for="PetId" asp-items="ViewBag.PetId" class="form-select"><option value="">-- Seçiniz --</option></select>
+        <span asp-validation-for="PetId" class="text-danger"></span>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Listeye Dön</a>
-</div>
-
+    <div class="mb-3">
+        <label asp-for="ClinicServiceId" class="form-label"></label>
+        <select asp-for="ClinicServiceId" asp-items="ViewBag.ClinicServiceId" class="form-select"><option value="">-- Seçiniz --</option></select>
+        <span asp-validation-for="ClinicServiceId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Tarih</label>
+        <input type="date" id="date" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Uygun saatler</label>
+        <div id="slots" class="border rounded p-3 bg-light"><span class="text-muted">Önce hizmet ve tarih seçin.</span></div>
+        <div id="picked" class="mt-2 fw-semibold text-success"></div>
+        <input type="hidden" name="VetId" id="VetId" />
+        <input type="hidden" name="Start" id="Start" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ExamNote" class="form-label"></label>
+        <input asp-for="ExamNote" class="form-control" />
+    </div>
+    <div>
+        <button id="go" class="btn btn-success" disabled><i class="bi bi-check-lg"></i> Randevu Al</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</form>
+</div></div>
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+<partial name="_ValidationScriptsPartial" />
+<script>
+$(function () {
+    $('#date').attr('min', new Date().toISOString().slice(0, 10));
+
+    function load() {
+        var s = $('#ClinicServiceId').val(), d = $('#date').val();
+        $('#VetId,#Start').val(''); $('#go').prop('disabled', true); $('#picked').text('');
+        if (!s || !d) { $('#slots').html('<span class="text-muted">Önce hizmet ve tarih seçin.</span>'); return; }
+        $('#slots').text('Yükleniyor...');
+        $.getJSON('/api/slots', { serviceId: s, date: d }).done(function (list) {
+            if (!list.length) { $('#slots').html('<div class="alert alert-warning mb-0">Bu gün için uygun saat yok.</div>'); return; }
+            var by = {};
+            list.forEach(function (x) { var k = x.vetId + '|' + x.vetName; (by[k] = by[k] || []).push(x); });
+            var h = '';
+            Object.keys(by).forEach(function (k) {
+                var p = k.split('|');
+                h += '<div class="mb-2"><div class="fw-semibold mb-1"><i class="bi bi-person-badge"></i> ' + p[1] + '</div>';
+                by[k].forEach(function (x) {
+                    var t = x.start.substring(11, 16);
+                    h += '<button type="button" class="btn btn-outline-success btn-sm me-1 mb-1 slot" data-vet="' + x.vetId + '" data-start="' + x.start + '" data-label="' + p[1] + ' - ' + t + '">' + t + '</button>';
+                });
+                h += '</div>';
+            });
+            $('#slots').html(h);
+        }).fail(function () { $('#slots').html('<div class="alert alert-danger mb-0">Saatler alınamadı.</div>'); });
+    }
+
+    $('#ClinicServiceId, #date').on('change', load);
+    $(document).on('click', '.slot', function () {
+        $('.slot').removeClass('active'); $(this).addClass('active');
+        $('#VetId').val($(this).attr('data-vet')); $('#Start').val($(this).attr('data-start'));
+        $('#picked').text('Seçilen: ' + $(this).attr('data-label'));
+        $('#go').prop('disabled', false);
+    });
+});
+</script>
 }

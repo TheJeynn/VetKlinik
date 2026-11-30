@@ -45,6 +45,8 @@ erDiagram
 - Randevu "Bekliyor" olarak açılır; Admin/Veteriner onaylar veya neden belirterek reddeder. Süre ve ücret randevu anında kaydedilir.
 - Tüm doğrulama kuralları tek serviste (`BookingService`) toplanmıştır; MVC, REST API ve MCP aynı servisi kullanır.
 
+- **Randevu ekranı:** hizmet ve tarih seçilince jQuery (AJAX) ile `/api/slots` çağrılır, hekim bazlı boş saatler buton olarak listelenir; sunucu yine de çakışmayı tekrar doğrular.
+
 ## Yetkilendirme
 | Rol | Yetkiler |
 |---|---|
