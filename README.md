@@ -2,7 +2,6 @@
 
 - **Öğrenci No:** B241210084
 - **Ad Soyad:** Burak Kahveci
-- **Ders Grubu:** DERS_GRUBUNU_YAZ
 - **GitHub:** https://github.com/TheJeynn/VetKlinik
 
 ASP.NET Core MVC (.NET 10) ile geliştirilen; randevu, hasta (evcil hayvan) ve aşı takibi yapan, REST API ve MCP sunucusu içeren bir veteriner kliniği sistemidir.
@@ -46,6 +45,8 @@ erDiagram
 - Tüm doğrulama kuralları tek serviste (`BookingService`) toplanmıştır; MVC, REST API ve MCP aynı servisi kullanır.
 
 - **Randevu ekranı:** hizmet ve tarih seçilince jQuery (AJAX) ile `/api/slots` çağrılır, hekim bazlı boş saatler buton olarak listelenir; sunucu yine de çakışmayı tekrar doğrular.
+
+- **Veteriner yönetimi:** Admin her hekim için uzmanlık alanı, verebildiği hizmetler (çoktan çoğa) ve haftalık müsaitlik aralıklarını tanımlar; randevu yalnızca bu aralıklara ve hekimin verdiği hizmetlere alınabilir.
 
 ## Yetkilendirme
 | Rol | Yetkiler |

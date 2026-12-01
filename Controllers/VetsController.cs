@@ -1,178 +1,104 @@
 using Microsoft.AspNetCore.Authorization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
 
-namespace VetKlinik.Controllers
+namespace VetKlinik.Controllers;
+
+[Authorize]
+public class VetsController(AppDbContext db) : Controller
 {
-    [Authorize]
-    public class VetsController : Controller
+    IQueryable<Vet> Full() => db.Vets.Include(v => v.Clinic).Include(v => v.User)
+        .Include(v => v.Services).Include(v => v.Availabilities);
+
+    void Lists(Vet? v = null, int[]? selected = null)
     {
-        private readonly AppDbContext _context;
+        ViewData["ClinicId"] = new SelectList(db.Clinics.ToList(), "Id", "Name", v?.ClinicId);
+        ViewData["UserId"] = new SelectList(db.Users.OrderBy(u => u.Email).ToList(), "Id", "Email", v?.UserId);
+        ViewBag.AllServices = db.ClinicServices.OrderBy(s => s.Name).ToList();
+        ViewBag.Selected = selected ?? v?.Services.Select(s => s.Id).ToArray() ?? Array.Empty<int>();
+    }
 
-        public VetsController(AppDbContext context)
+    public async Task<IActionResult> Index() => View(await Full().OrderBy(v => v.FullName).ToListAsync());
+
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null) return NotFound();
+        var v = await Full().FirstOrDefaultAsync(x => x.Id == id);
+        return v == null ? NotFound() : View(v);
+    }
+
+    [Authorize(Roles = "Admin")]
+    public IActionResult Create() { Lists(); return View(new Vet()); }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Create([Bind("ClinicId,FullName,Specialties,UserId")] Vet vet, int[] serviceIds)
+    {
+        ModelState.Remove(nameof(Vet.Clinic)); ModelState.Remove(nameof(Vet.User));
+        if (string.IsNullOrWhiteSpace(vet.UserId)) vet.UserId = null;
+        if (ModelState.IsValid)
         {
-            _context = context;
-        }
-
-        // GET: Vets
-        public async Task<IActionResult> Index()
-        {
-            var appDbContext = _context.Vets.Include(v => v.Clinic).Include(v => v.User);
-            return View(await appDbContext.ToListAsync());
-        }
-
-        // GET: Vets/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var vet = await _context.Vets
-                .Include(v => v.Clinic)
-                .Include(v => v.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (vet == null)
-            {
-                return NotFound();
-            }
-
-            return View(vet);
-        }
-
-        // GET: Vets/Create
-        [Authorize(Roles = "Admin")]
-        public IActionResult Create()
-        {
-            ViewData["ClinicId"] = new SelectList(_context.Clinics, "Id", "Address");
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Email");
-            return View();
-        }
-
-        // POST: Vets/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create([Bind("Id,ClinicId,FullName,Specialties,UserId")] Vet vet)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(vet);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["ClinicId"] = new SelectList(_context.Clinics, "Id", "Address", vet.ClinicId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Email", vet.UserId);
-            return View(vet);
-        }
-
-        // GET: Vets/Edit/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var vet = await _context.Vets.FindAsync(id);
-            if (vet == null)
-            {
-                return NotFound();
-            }
-            ViewData["ClinicId"] = new SelectList(_context.Clinics, "Id", "Address", vet.ClinicId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Email", vet.UserId);
-            return View(vet);
-        }
-
-        // POST: Vets/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,ClinicId,FullName,Specialties,UserId")] Vet vet)
-        {
-            if (id != vet.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(vet);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!VetExists(vet.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["ClinicId"] = new SelectList(_context.Clinics, "Id", "Address", vet.ClinicId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Email", vet.UserId);
-            return View(vet);
-        }
-
-        // GET: Vets/Delete/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var vet = await _context.Vets
-                .Include(v => v.Clinic)
-                .Include(v => v.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (vet == null)
-            {
-                return NotFound();
-            }
-
-            return View(vet);
-        }
-
-        // POST: Vets/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var vet = await _context.Vets.FindAsync(id);
-            if (vet != null)
-            {
-                _context.Vets.Remove(vet);
-            }
-
-            await _context.SaveChangesAsync();
+            vet.Services = await db.ClinicServices.Where(s => serviceIds.Contains(s.Id)).ToListAsync();
+            db.Add(vet);
+            await db.SaveChangesAsync();
+            TempData["Ok"] = "Veteriner eklendi. Müsaitlik saatlerini tanımlamayı unutmayın.";
             return RedirectToAction(nameof(Index));
         }
+        Lists(vet, serviceIds);
+        return View(vet);
+    }
 
-        private bool VetExists(int id)
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var v = await Full().FirstOrDefaultAsync(x => x.Id == id);
+        if (v == null) return NotFound();
+        Lists(v);
+        return View(v);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int id, [Bind("Id,ClinicId,FullName,Specialties,UserId")] Vet form, int[] serviceIds)
+    {
+        if (id != form.Id) return NotFound();
+        var v = await db.Vets.Include(x => x.Services).FirstOrDefaultAsync(x => x.Id == id);
+        if (v == null) return NotFound();
+        ModelState.Remove(nameof(Vet.Clinic)); ModelState.Remove(nameof(Vet.User));
+        if (ModelState.IsValid)
         {
-            return _context.Vets.Any(e => e.Id == id);
+            v.ClinicId = form.ClinicId; v.FullName = form.FullName; v.Specialties = form.Specialties;
+            v.UserId = string.IsNullOrWhiteSpace(form.UserId) ? null : form.UserId;
+            v.Services.Clear();
+            foreach (var s in await db.ClinicServices.Where(s => serviceIds.Contains(s.Id)).ToListAsync()) v.Services.Add(s);
+            await db.SaveChangesAsync();
+            TempData["Ok"] = "Veteriner güncellendi.";
+            return RedirectToAction(nameof(Index));
         }
+        Lists(form, serviceIds);
+        return View(form);
+    }
+
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null) return NotFound();
+        var v = await Full().FirstOrDefaultAsync(x => x.Id == id);
+        return v == null ? NotFound() : View(v);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken, Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        if (await db.Appointments.AnyAsync(a => a.VetId == id))
+        {
+            TempData["Error"] = "Randevusu bulunan veteriner silinemez.";
+            return RedirectToAction(nameof(Index));
+        }
+        var v = await db.Vets.FindAsync(id);
+        if (v != null) { db.Vets.Remove(v); await db.SaveChangesAsync(); }
+        return RedirectToAction(nameof(Index));
     }
 }

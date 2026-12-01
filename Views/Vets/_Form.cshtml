@@ -1,0 +1,19 @@
+@model VetKlinik.Models.Vet
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="ClinicId" class="form-label">Klinik</label>
+    <select asp-for="ClinicId" asp-items="ViewBag.ClinicId" class="form-select"></select></div>
+<div class="mb-3"><label asp-for="FullName" class="form-label">Ad Soyad</label>
+    <input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Specialties" class="form-label">Uzmanlık Alanları</label>
+    <input asp-for="Specialties" class="form-control" placeholder="Küçük hayvan, cerrahi, dermatoloji..." /><span asp-validation-for="Specialties" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="UserId" class="form-label">Giriş Hesabı</label>
+    <select asp-for="UserId" asp-items="ViewBag.UserId" class="form-select"><option value="">-- Hesap yok --</option></select>
+    <div class="form-text">Hekimin kendi randevularını onaylayabilmesi için bir kullanıcı hesabına bağlayın.</div></div>
+<div class="mb-3"><label class="form-label">Verebildiği Hizmetler</label>
+    @{ var selected = (int[])ViewBag.Selected; }
+    @foreach (var s in (List<VetKlinik.Models.ClinicService>)ViewBag.AllServices)
+    {
+        <div class="form-check"><input type="checkbox" class="form-check-input" name="serviceIds" value="@s.Id" id="svc@(s.Id)" checked="@(selected.Contains(s.Id))" />
+        <label class="form-check-label" for="svc@(s.Id)">@s.Name <span class="text-muted">(@s.DurationMinutes dk)</span></label></div>
+    }
+</div>

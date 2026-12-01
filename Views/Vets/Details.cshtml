@@ -1,42 +1,23 @@
 @model VetKlinik.Models.Vet
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Veteriner Detay";
+    var days = new[] { "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi" };
 }
-
-<h2 class="page-title">Detay</h2>
-
-<div>
-    <h4>Veteriner</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Clinic)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Clinic.Address)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FullName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Specialties)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Specialties)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.User)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.User.Email)
-        </dd>
-    </dl>
+<h2 class="page-title mb-3"><i class="bi bi-person-badge"></i> @Model.FullName</h2>
+<div class="row g-4">
+    <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+        <p class="mb-1"><b>Klinik:</b> @Model.Clinic?.Name</p>
+        <p class="mb-1"><b>Uzmanlık:</b> @Model.Specialties</p>
+        <p class="mb-3"><b>Hesap:</b> @(Model.User?.Email ?? "-")</p>
+        <b>Verdiği hizmetler</b>
+        <ul class="mb-0">@foreach (var s in Model.Services) { <li>@s.Name - @s.DurationMinutes dk - @s.Price.ToString("N2") ₺</li> }</ul>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+        <b>Müsaitlik saatleri</b>
+        <ul class="mb-0">
+        @foreach (var a in Model.Availabilities.OrderBy(x => ((int)x.Day + 6) % 7).ThenBy(x => x.Start)) { <li>@days[(int)a.Day]: @a.Start.ToString("HH:mm") - @a.End.ToString("HH:mm")</li> }
+        @if (!Model.Availabilities.Any()) { <li class="text-muted list-unstyled">Tanımlanmamış</li> }
+        </ul>
+    </div></div></div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Düzenle</a> |
-    <a asp-action="Index">Listeye Dön</a>
-</div>
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Listeye Dön</a>
