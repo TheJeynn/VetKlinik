@@ -2,7 +2,6 @@
 
 - **Öğrenci No:** B241210084
 - **Ad Soyad:** Burak Kahveci
-- **Ders Grubu:** DERS_GRUBUNU_YAZ
 - **GitHub:** https://github.com/TheJeynn/VetKlinik
 
 ASP.NET Core MVC (.NET 10) ile geliştirilen; randevu, hasta (evcil hayvan) ve aşı takibi yapan, REST API ve MCP sunucusu içeren bir veteriner kliniği sistemidir.
