@@ -1,78 +1,33 @@
 @model VetKlinik.Models.Appointment
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Randevu Detayı";
+    var staff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    var badge = Model.Status switch { AppointmentStatus.Bekliyor => "warning text-dark", AppointmentStatus.Onaylandi => "success", AppointmentStatus.Reddedildi => "danger", _ => "secondary" };
 }
-
-<h2 class="page-title">Detay</h2>
-
-<div>
-    <h4>Randevu</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Pet)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Pet.Name)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ClinicService)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ClinicService.Name)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Vet)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Vet.FullName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Start)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Start)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.End)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.End)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DurationMinutes)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DurationMinutes)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Price)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Price)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ExamNote)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ExamNote)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.RejectReason)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.RejectReason)
-        </dd>
-    </dl>
+<h2 class="page-title mb-3"><i class="bi bi-calendar-check"></i> Randevu #@Model.Id <span class="badge bg-@badge fs-6 align-middle">@Model.Status</span></h2>
+<div class="row g-4">
+    <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Hayvan</dt><dd class="col-sm-8">@Model.Pet.Name (@Model.Pet.Species)</dd>
+            <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.ClinicService.Name</dd>
+            <dt class="col-sm-4">Veteriner</dt><dd class="col-sm-8">@Model.Vet.FullName</dd>
+            <dt class="col-sm-4">Tarih</dt><dd class="col-sm-8">@Model.Start.ToString("dd.MM.yyyy HH:mm") - @Model.End.ToString("HH:mm")</dd>
+            <dt class="col-sm-4">Süre</dt><dd class="col-sm-8">@Model.DurationMinutes dk</dd>
+            <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Price.ToString("N2") ₺</dd>
+            @if (!string.IsNullOrEmpty(Model.RejectReason)) { <dt class="col-sm-4 text-danger">Red nedeni</dt><dd class="col-sm-8 text-danger">@Model.RejectReason</dd> }
+        </dl>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+        <h5><i class="bi bi-journal-medical"></i> Muayene Notu</h5>
+        @if (staff && (Model.Status == AppointmentStatus.Onaylandi || Model.Status == AppointmentStatus.Tamamlandi))
+        {
+            <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                <textarea name="note" rows="5" class="form-control mb-2" placeholder="Teşhis, uygulanan tedavi, öneriler...">@Model.ExamNote</textarea>
+                <button class="btn btn-success"><i class="bi bi-check2-circle"></i> @(Model.Status == AppointmentStatus.Tamamlandi ? "Notu Güncelle" : "Tamamla ve Kaydet")</button>
+            </form>
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.ExamNote)) { <p class="mb-0" style="white-space:pre-line">@Model.ExamNote</p> }
+        else { <p class="text-muted mb-0">@(Model.Status == AppointmentStatus.Tamamlandi ? "Not girilmemiş." : "Muayene notu, randevu tamamlandıktan sonra hekim tarafından girilir.")</p> }
+    </div></div></div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Düzenle</a> |
-    <a asp-action="Index">Listeye Dön</a>
-</div>
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Listeye Dön</a>

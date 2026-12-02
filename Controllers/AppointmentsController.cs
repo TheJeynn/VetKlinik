@@ -128,6 +128,23 @@ namespace VetKlinik.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,Veteriner")]
+        public async Task<IActionResult> Complete(int id, string? note)
+        {
+            var a = await Scoped().FirstOrDefaultAsync(x => x.Id == id);
+            if (a == null) return NotFound();
+            if (a.Status != AppointmentStatus.Onaylandi && a.Status != AppointmentStatus.Tamamlandi)
+            {
+                TempData["Error"] = "Yalnızca onaylı randevular tamamlanabilir.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            a.Status = AppointmentStatus.Tamamlandi;
+            a.ExamNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+            await _context.SaveChangesAsync();
+            TempData["Ok"] = "Randevu tamamlandı, muayene notu kaydedildi.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
