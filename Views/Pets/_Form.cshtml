@@ -1,0 +1,19 @@
+@model VetKlinik.Models.Pet
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="OwnerId" class="form-label">Sahip</label>
+    <select asp-for="OwnerId" asp-items="ViewBag.OwnerId" class="form-select"></select></div>
+<div class="row">
+    <div class="col-md-6 mb-3"><label asp-for="Name" class="form-label">Ad</label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+    <div class="col-md-6 mb-3"><label asp-for="Species" class="form-label">Tür</label><input asp-for="Species" class="form-control" placeholder="Kedi, köpek..." /><span asp-validation-for="Species" class="text-danger"></span></div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3"><label asp-for="Breed" class="form-label">Cins</label><input asp-for="Breed" class="form-control" /><span asp-validation-for="Breed" class="text-danger"></span></div>
+    <div class="col-md-4 mb-3"><label asp-for="BirthDate" class="form-label">Doğum Tarihi</label><input asp-for="BirthDate" class="form-control" /><span asp-validation-for="BirthDate" class="text-danger"></span></div>
+    <div class="col-md-4 mb-3"><label asp-for="WeightKg" class="form-label">Ağırlık (kg)</label><input asp-for="WeightKg" class="form-control" /><span asp-validation-for="WeightKg" class="text-danger"></span></div>
+</div>
+<div class="mb-3">
+    <label class="form-label">Fotoğraf</label>
+    @if (!string.IsNullOrEmpty(Model.PhotoPath)) { <div class="mb-2"><img src="@Model.PhotoPath" class="rounded" style="max-height:120px" alt="Mevcut fotoğraf" /></div> }
+    <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+    <div class="form-text">jpg, png veya webp, en fazla 2 MB.</div>
+</div>

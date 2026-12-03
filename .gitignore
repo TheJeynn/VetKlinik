@@ -483,3 +483,5 @@ $RECYCLE.BIN/
 
 vet.db*
 BuildHost-*
+
+wwwroot/uploads/

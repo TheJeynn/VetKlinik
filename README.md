@@ -49,6 +49,8 @@ erDiagram
 
 - **Veteriner yönetimi:** Admin her hekim için uzmanlık alanı, verebildiği hizmetler (çoktan çoğa) ve haftalık müsaitlik aralıklarını tanımlar; randevu yalnızca bu aralıklara ve hekimin verdiği hizmetlere alınabilir.
 
+- **Hayvan fotoğrafı:** jpg/png/webp, en fazla 2 MB; tür ve boyut sunucuda doğrulanır, dosyalar `wwwroot/uploads/pets` altında rastgele adla saklanır.
+
 ## Yetkilendirme
 | Rol | Yetkiler |
 |---|---|

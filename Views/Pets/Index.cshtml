@@ -1,28 +1,23 @@
 @model IEnumerable<VetKlinik.Models.Pet>
-@{
-    ViewData["Title"] = "Hayvanlar";
-    var admin = User.IsInRole("Admin");
-    var staff = admin || User.IsInRole("Veteriner");
-}
+@{ ViewData["Title"] = "Hayvanlar"; var staff = User.IsInRole("Admin") || User.IsInRole("Veteriner"); }
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="page-title mb-0"><i class="bi bi-heart-fill"></i> Hayvanlar</h2>
-    @if (true) { <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg"></i> Yeni Ekle</a> }
+    <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg"></i> Yeni Ekle</a>
 </div>
 <div class="card shadow-sm"><div class="table-responsive">
 <table class="table table-hover align-middle mb-0">
-    <thead class="table-light"><tr><th>Ad</th><th>Tür</th><th>Cins</th><th>Doğum Tarihi</th><th>Ağırlık</th>@if (staff) { <th>Sahip</th> }<th></th></tr></thead>
+    <thead class="table-light"><tr><th></th><th>Ad</th><th>Tür</th><th>Cins</th><th>Doğum Tarihi</th><th>Ağırlık</th>@if (staff) { <th>Sahip</th> }<th></th></tr></thead>
     <tbody>
     @foreach (var item in Model)
     {
         <tr>
-            <td>@item.Name</td><td>@item.Species</td><td>@item.Breed</td><td>@item.BirthDate.ToString("dd.MM.yyyy")</td><td>@item.WeightKg kg</td>@if (staff) { <td>@item.Owner?.Email</td> }
+            <td style="width:64px">@if (!string.IsNullOrEmpty(item.PhotoPath)) { <img src="@item.PhotoPath" class="rounded-circle" style="width:48px;height:48px;object-fit:cover" alt="@item.Name" /> } else { <span class="fs-3 text-secondary"><i class="bi bi-emoji-smile"></i></span> }</td>
+            <td>@item.Name</td><td>@item.Species</td><td>@item.Breed</td><td>@item.BirthDate.ToString("dd.MM.yyyy")</td><td>@item.WeightKg kg</td>
+            @if (staff) { <td>@item.Owner?.Email</td> }
             <td class="text-end text-nowrap">
                 <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Detay"><i class="bi bi-eye"></i></a>
-                @if (true)
-                {
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></a>
-                }
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></a>
             </td>
         </tr>
     }
