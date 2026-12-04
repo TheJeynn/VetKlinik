@@ -31,7 +31,14 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
     {
         if (!ModelState.IsValid) return View(m);
         var r = await signIn.PasswordSignInAsync(m.Email, m.Password, m.RememberMe, false);
-        if (r.Succeeded) return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : RedirectToAction("Index", "Home");
+        if (r.Succeeded)
+        {
+            if (Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl!);
+            var u = await users.FindByEmailAsync(m.Email);
+            if (u != null && await users.IsInRoleAsync(u, "Admin")) return RedirectToAction("Index", "Admin");
+            if (u != null && await users.IsInRoleAsync(u, "Veteriner")) return RedirectToAction("Index", "Appointments");
+            return RedirectToAction("Index", "Home");
+        }
         ModelState.AddModelError("", "E-posta veya parola hatalı.");
         return View(m);
     }

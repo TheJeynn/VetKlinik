@@ -64,7 +64,7 @@ public class VetApiController(AppDbContext db, IBookingService booking) : Contro
     [AllowAnonymous, HttpGet("vets")]
     public async Task<ActionResult<List<VetDto>>> Vets([FromQuery] int? serviceId)
     {
-        var q = db.Vets.AsQueryable();
+        var q = db.Vets.Where(v => v.IsActive);
         if (serviceId is not null) q = q.Where(v => v.Services.Any(s => s.Id == serviceId));
         return Ok(await q.OrderBy(v => v.FullName)
             .Select(v => new VetDto(v.Id, v.FullName, v.Specialties, v.Services.Select(s => s.Name).ToList())).ToListAsync());

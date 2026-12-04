@@ -440,6 +440,11 @@ namespace VetKlinik.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Specialties")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");

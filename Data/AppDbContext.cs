@@ -19,6 +19,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> o) : IdentityDbContext<
     {
         base.OnModelCreating(b);
         b.Entity<Vet>().HasMany(v => v.Services).WithMany(s => s.Vets);
+        b.Entity<Vet>().Property(v => v.IsActive).HasDefaultValue(true);
         b.Entity<Appointment>().HasOne(a => a.Vet).WithMany().HasForeignKey(a => a.VetId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<Appointment>().HasOne(a => a.ClinicService).WithMany().HasForeignKey(a => a.ClinicServiceId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<McpToken>().HasIndex(t => t.TokenHash).IsUnique();

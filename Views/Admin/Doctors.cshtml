@@ -1,0 +1,36 @@
+@model List<VetKlinik.Models.Vet>
+@{
+    ViewData["Title"] = "Doktorlar";
+    var counts = (Dictionary<int, int>)ViewBag.Counts;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="page-title mb-0"><i class="bi bi-person-badge"></i> Doktor Yönetimi</h2>
+    <a asp-action="CreateDoctor" class="btn btn-success"><i class="bi bi-person-plus"></i> Yeni Doktor</a>
+</div>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th>Doktor</th><th>Hizmetler</th><th>Müsaitlik</th><th>Randevu</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var v in Model)
+    {
+        <tr class="@(v.IsActive ? "" : "table-secondary")">
+            <td><div class="fw-semibold">@v.FullName</div><div class="small text-muted">@v.User?.Email@(v.Specialties != null ? " · " + v.Specialties : "")</div></td>
+            <td>@foreach (var s in v.Services) { <span class="badge bg-success-subtle text-success-emphasis me-1">@s.Name</span> }</td>
+            <td>@v.Availabilities.Count aralık</td>
+            <td>@(counts.TryGetValue(v.Id, out var n) ? n : 0)</td>
+            <td><span class="badge bg-@(v.IsActive ? "success" : "secondary")">@(v.IsActive ? "Aktif" : "Pasif")</span></td>
+            <td class="text-end text-nowrap">
+                <a asp-controller="VetAvailability" asp-action="Index" asp-route-vetId="@v.Id" class="btn btn-sm btn-outline-success" title="Müsaitlik"><i class="bi bi-clock"></i></a>
+                <a asp-controller="Vets" asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                <form asp-action="ToggleDoctor" asp-route-id="@v.Id" method="post" class="d-inline" onsubmit="return confirm('@(v.IsActive ? "Doktor pasif yapılsın mı? Bekleyen gelecek randevuları reddedilir ve hesabı kilitlenir." : "Doktor tekrar aktif yapılsın mı?")')">
+                    <button class="btn btn-sm btn-outline-@(v.IsActive ? "warning" : "success")" title="@(v.IsActive ? "Pasif yap" : "Aktif yap")"><i class="bi bi-@(v.IsActive ? "person-dash" : "person-check")"></i></button>
+                </form>
+                <form asp-action="DeleteDoctor" asp-route-id="@v.Id" method="post" class="d-inline" onsubmit="return confirm('Doktor ve giriş hesabı silinsin mi?')">
+                    <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="6" class="text-muted">Henüz doktor yok.</td></tr> }
+    </tbody>
+</table></div></div>

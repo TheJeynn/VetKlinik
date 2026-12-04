@@ -51,6 +51,8 @@ erDiagram
 
 - **Hayvan fotoğrafı:** jpg/png/webp, en fazla 2 MB; tür ve boyut sunucuda doğrulanır, dosyalar `wwwroot/uploads/pets` altında rastgele adla saklanır.
 
+- **Admin paneli:** istatistik kartları, hizmet bazlı gelir, doktor performansı; **Doktor yönetimi** (tek formda hesap + rol + hizmet + müsaitlik ile doktor ekleme, pasif yapma/yeniden aktifleştirme, silme), kullanıcı rol yönetimi ve parola sıfırlama. Pasif doktor randevu alamaz, hesabı kilitlenir, bekleyen gelecek randevuları reddedilir.
+
 ## Yetkilendirme
 | Rol | Yetkiler |
 |---|---|

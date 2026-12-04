@@ -1,4 +1,5 @@
 @model LoginVM
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{ ViewData["Title"] = "Giriş"; }
 <h1>Giriş</h1>
 <div class="row justify-content-center"><div class="col-md-5"><div class="card shadow-sm"><div class="card-body p-4">
@@ -11,4 +12,13 @@
     <button class="btn btn-primary">Giriş Yap</button>
     <a asp-action="Register" class="ms-2">Hesabın yok mu? Kayıt ol</a>
 </form></div></div></div></div>
+@if (Env.IsDevelopment())
+{
+    <div class="row justify-content-center mt-3"><div class="col-md-5"><div class="alert alert-info small mb-0">
+        <b>Demo hesaplar</b> (parola: <code>sau</code>)<br />
+        Admin: <code>b241210084@sakarya.edu.tr</code><br />
+        Veteriner: <code>veteriner@vet.com</code><br />
+        Üye: <code>uye@vet.com</code>
+    </div></div></div>
+}
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

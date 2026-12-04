@@ -11,6 +11,7 @@
     {
         <a asp-controller="Appointments" asp-action="Create" class="btn btn-light btn-lg me-2"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
         <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light btn-lg"><i class="bi bi-heart-fill"></i> Hayvanlarım</a>
+        @if (User.IsInRole("Admin")) { <a asp-controller="Admin" asp-action="Index" class="btn btn-warning btn-lg ms-2"><i class="bi bi-speedometer2"></i> Yönetim Paneli</a> }
     }
 </div>
 <div class="row g-4">

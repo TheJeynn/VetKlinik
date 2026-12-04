@@ -34,6 +34,7 @@ public class Vet
     [Display(Name = "Klinik")] public Clinic Clinic { get; set; } = null!;
     [Required, StringLength(100)] [Display(Name = "Ad Soyad")] public string FullName { get; set; } = "";
     [StringLength(200)] [Display(Name = "Uzmanlık")] public string? Specialties { get; set; }
+    [Display(Name = "Aktif")] public bool IsActive { get; set; } = true;
     public string? UserId { get; set; }            // giriş yapabilen veteriner hesabı
     [Display(Name = "Hesap")] public ApplicationUser? User { get; set; }
     public List<ClinicService> Services { get; set; } = [];

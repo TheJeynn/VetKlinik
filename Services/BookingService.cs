@@ -26,7 +26,7 @@ public class BookingService(AppDbContext db) : IBookingService
         var svc = await db.ClinicServices.Include(s => s.Clinic).FirstOrDefaultAsync(s => s.Id == serviceId);
         if (svc is null) return [];
         var vets = await db.Vets.Include(v => v.Availabilities)
-            .Where(v => v.Services.Any(s => s.Id == serviceId)).ToListAsync();
+            .Where(v => v.IsActive && v.Services.Any(s => s.Id == serviceId)).ToListAsync();
         var d0 = date.ToDateTime(TimeOnly.MinValue);
         var busy = await db.Appointments
             .Where(a => a.Start >= d0 && a.Start < d0.AddDays(1)
@@ -56,6 +56,7 @@ public class BookingService(AppDbContext db) : IBookingService
         var svc = await db.ClinicServices.Include(s => s.Clinic).FirstOrDefaultAsync(s => s.Id == serviceId);
         var vet = await db.Vets.Include(v => v.Services).Include(v => v.Availabilities).FirstOrDefaultAsync(v => v.Id == vetId);
         if (svc is null || vet is null) return "Hizmet veya hekim bulunamadı.";
+        if (!vet.IsActive) return "Bu veteriner şu anda hizmet vermiyor.";
         if (start <= DateTime.Now) return "Geçmiş bir tarih/saat seçilemez.";
         if (!vet.Services.Any(s => s.Id == serviceId)) return $"{vet.FullName} bu hizmeti vermiyor.";
 
