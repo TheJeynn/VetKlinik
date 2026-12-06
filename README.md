@@ -7,6 +7,8 @@
 
 ASP.NET Core MVC (.NET 10) ile geliştirilen; randevu, hasta (evcil hayvan) ve aşı takibi yapan, REST API ve MCP sunucusu içeren bir veteriner kliniği sistemidir.
 
+> VetKlinik, veteriner kliniklerinin randevu, hasta (evcil hayvan) ve aşı takibini tek yerden yönetmesini sağlar. Hizmet süresi, hekim müsaitliği ve klinik çalışma saatlerine göre çakışmasız randevu verilir; hekim randevuyu onaylar ya da reddeder, tamamlanan randevuya muayene notu girer. Üyeler yalnızca kendi hayvanlarını ve randevularını görür. Admin paneli doktor, kullanıcı ve rol yönetimini, ciro ve performans raporlarını sunar. Aynı iş kuralları web arayüzünden, REST API'den ve token korumalı MCP sunucusundan kullanılabilir.
+
 ## Teknolojiler
 .NET 10, ASP.NET Core MVC, Entity Framework Core (Code First, Migration), SQLite, ASP.NET Core Identity, Bootstrap 5, jQuery, Model Context Protocol C# SDK.
 
@@ -99,6 +101,11 @@ Adres: `/mcp` (Streamable HTTP). Her istek `Authorization: Bearer <token>` ile y
 | randevu_olustur | **yazma** | Randevu oluşturur, çakışmada nedenini söyler |
 
 Token üretme: giriş yap, menüdeki anahtar simgesi, **Yeni token üret**. Test için MCP Inspector kullanılabilir.
+
+## Birim Testleri
+Randevu iş kuralları (çakışma, çalışma saati, geçmiş tarih, hizmet yetkisi, müsaitlik, sahiplik, boş saat listesi) xUnit ile test edilir:
+
+    dotnet test Tests
 
 ## Ekran Görüntüleri
 (ekran görüntüleri eklenecek)
