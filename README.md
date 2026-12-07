@@ -124,6 +124,9 @@ Randevu iş kuralları (çakışma, çalışma saati, geçmiş tarih, hizmet yet
 ![REST API: GET /api/services çıktısı](docs/api.png)
 
 
+### MCP istemcisinden araç çağrıları
+![MCP istemcisinden araç çağrıları](docs/mcp-cagri.png)
+
 ## Geliştirme Notları
 - SQLite `decimal` toplamayı desteklemediği için gelir gruplaması bellekte yapılır.
 - Parola kuralları ödev gereği (`sau`) gevşetilmiştir.
