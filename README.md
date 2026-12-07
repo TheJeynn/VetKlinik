@@ -130,3 +130,8 @@ Randevu iş kuralları (çakışma, çalışma saati, geçmiş tarih, hizmet yet
 ## Geliştirme Notları
 - SQLite `decimal` toplamayı desteklemediği için gelir gruplaması bellekte yapılır.
 - Parola kuralları ödev gereği (`sau`) gevşetilmiştir.
+
+
+
+## Geliştiren
+ Burak Kahveci B241210084 1-A web programlama
