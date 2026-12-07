@@ -111,7 +111,18 @@ Randevu iş kuralları (çakışma, çalışma saati, geçmiş tarih, hizmet yet
     dotnet test Tests
 
 ## Ekran Görüntüleri
-(ekran görüntüleri eklenecek)
+### Admin paneli
+![Admin paneli](docs/admin.png)
+
+### Randevu ekranı (jQuery ile boş saatler)
+![Randevu ekranı (jQuery ile boş saatler)](docs/randevu.png)
+
+### Çakışma önleme: 18.12.2026 14:30 dolu olduğu için Dr. Ayşe Demir listesinde 14:30 görünmüyor
+![Çakışma önleme: 18.12.2026 14:30 dolu olduğu için Dr. Ayşe Demir listesinde 14:30 görünmüyor](docs/cakisma.png)
+
+### REST API: GET /api/services çıktısı
+![REST API: GET /api/services çıktısı](docs/api.png)
+
 
 ## Geliştirme Notları
 - SQLite `decimal` toplamayı desteklemediği için gelir gruplaması bellekte yapılır.
