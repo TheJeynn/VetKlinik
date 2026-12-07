@@ -28,6 +28,8 @@ builder.Services.AddControllersWithViews(o => o.SuppressImplicitRequiredAttribut
 builder.Services.AddMcpServer().WithHttpTransport(o => o.Stateless = true).WithToolsFromAssembly();
 
 var app = builder.Build();
+var inv = System.Globalization.CultureInfo.InvariantCulture;
+app.UseRequestLocalization(new RequestLocalizationOptions { DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(inv), SupportedCultures = [inv], SupportedUICultures = [inv] });
 using (var s = app.Services.CreateScope()) await Seed.RunAsync(s.ServiceProvider);
 
 if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/Home/Error"); app.UseHsts(); }

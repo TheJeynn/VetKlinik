@@ -55,6 +55,9 @@ erDiagram
 
 - **Admin paneli:** istatistik kartları, hizmet bazlı gelir, doktor performansı; **Doktor yönetimi** (tek formda hesap + rol + hizmet + müsaitlik ile doktor ekleme, pasif yapma/yeniden aktifleştirme, silme), kullanıcı rol yönetimi ve parola sıfırlama. Pasif doktor randevu alamaz, hesabı kilitlenir, bekleyen gelecek randevuları reddedilir.
 
+- **Dolu saat gösterilmez:** Örneğin 18.12.2026 14:30 için randevu alındığında, aynı hekim ve gün için randevu ekranındaki saat seçeneklerinden 14:30 (ve hizmet süresiyle kesişen saatler) listeden kaldırılır. Böylece kullanıcı çakışan saati hiç seçemez; sunucu ayrıca kaydetmeden önce çakışmayı tekrar kontrol eder.
+- **Ondalık giriş:** Ağırlık ve ücret alanlarında `5,00` ve `5.00` biçimleri kabul edilir.
+
 ## Yetkilendirme
 | Rol | Yetkiler |
 |---|---|
